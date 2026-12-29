@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FraudGuard | Banking Transaction Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="shield">FG</span><div><strong>FraudGuard</strong><small>Banking transaction monitor</small></div></div>
+  <span class="demo-tag">LEARNING DEMO</span>
+</header>
+<main class="container">
+  <section class="intro">
+    <div><p class="eyebrow">TRANSACTION INTELLIGENCE</p><h1>Fraud detection dashboard</h1>
+    <p class="muted">Analyze sample transactions and flag unusual activity for human review.</p></div>
+  </section>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}<div class="notice">{% for message in messages %}<p>{{ message }}</p>{% endfor %}</div>{% endif %}
+  {% endwith %}
+
+  <section class="stats">
+    <article class="stat"><span>Total analyzed</span><strong>{{ total }}</strong></article>
+    <article class="stat"><span>Flagged for review</span><strong class="red">{{ flagged }}</strong></article>
+    <article class="stat"><span>Likely legitimate</span><strong class="green">{{ legitimate }}</strong></article>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">NEW CHECK</p><h2>Analyze a transaction</h2></div></div>
+    <form action="{{ url_for('analyze') }}" method="post" class="form-grid">
+      <label>Customer reference<input name="customer_id" placeholder="e.g. CUST-1001" required maxlength="40"></label>
+      <label>Amount (₹)<input name="amount" type="number" min="1" step="0.01" placeholder="25000" required></label>
+      <label>Transaction hour (0–23)<input name="hour" type="number" min="0" max="23" value="14" required></label>
+      <label>International transaction<select name="international"><option value="0">No</option><option value="1">Yes</option></select></label>
+      <label>New device?<select name="new_device"><option value="0">No</option><option value="1">Yes</option></select></label>
+      <label>Failed attempts<input name="failed_attempts" type="number" min="0" max="20" value="0" required></label>
+      <label>Merchant risk<select name="merchant_risk"><option value="0">Low</option><option value="1">Medium</option><option value="2">High</option></select></label>
+      <label>Distance from usual location (km)<input name="distance_km" type="number" min="0" step="0.1" value="5" required></label>
+      <div class="form-actions"><button type="submit">Analyze transaction</button></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <div class="section-heading"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>Transaction history</h2></div>
+      <form action="{{ url_for('clear_history') }}" method="post" onsubmit="return confirm('Clear all demo history?')"><button class="button-secondary" type="submit">Clear history</button></form>
+    </div>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Customer</th><th>Amount</th><th>Time</th><th>Prediction</th><th>Model score</th><th>Created</th></tr></thead>
+      <tbody>
+      {% for row in rows %}
+        <tr><td>{{ row.customer_id }}</td><td>₹{{ "%.2f"|format(row.amount) }}</td><td>{{ row.hour }}:00</td>
+        <td><span class="pill {{ 'review' if row.prediction == 'Review' else 'safe' }}">{{ row.prediction }}</span></td>
+        <td>{{ "%.1f"|format(row.probability * 100) }}%</td><td>{{ row.created_at }}</td></tr>
+      {% else %}
+        <tr><td colspan="6" class="empty">No transactions yet. Add a sample transaction above to begin.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table></div>
+  </section>
+  <p class="disclaimer"><strong>Important:</strong> This is an educational prototype trained on synthetic data. It is not validated for real banking use. A model score is not proof of fraud; all flagged transactions require human review.</p>
+</main>
+<footer>FraudGuard · Python · Flask · scikit-learn · SQLite</footer>
+</body>
+</html>
