@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+fraudguard.db
+fraud_model.joblib
+.env
